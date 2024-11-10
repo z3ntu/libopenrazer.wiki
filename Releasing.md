@@ -1,6 +1,6 @@
 ## These are my personal notes on publishing a new release
 ```
-set ver 0.2.0
+set ver 0.3.0
 ```
 * Bump the version in `meson.build` - `version`
 * Write a good changelog.
@@ -40,10 +40,10 @@ sed -i 's/Version: .*$/Version: '$ver'/' libopenrazer.spec
 ```
 * Update debian packaging:
 ```
-podman run --rm -it -v $PWD:/data debian:latest
+podman run --rm -it -v $PWD:/data -e TZ=$(timedatectl show -P Timezone) -e ver=$ver debian:latest
 apt update && apt -y install devscripts neovim
 cd /data
-export DEBEMAIL=luca@z3ntu.xyz; export DEBFULLNAME="Luca Weiss"
+export DEBEMAIL=debian@lucaweiss.eu; export DEBFULLNAME="Luca Weiss"
 dch -v $ver-0
 # Use "New upstream release" as changelog
 dch -r stable
@@ -66,4 +66,5 @@ rm libopenrazer_$oldver*
 osc add https://github.com/z3ntu/libopenrazer/releases/download/v$ver/libopenrazer-$ver.tar.xz
 rm _service:*
 osc addremove
+osc commit # message: "v$ver"
 ```
